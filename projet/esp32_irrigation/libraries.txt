@@ -1,0 +1,4 @@
+# Bibliotheques Wokwi / Arduino
+DHT sensor library
+Adafruit Unified Sensor
+Adafruit SHT31 Library

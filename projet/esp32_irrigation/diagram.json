@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "Personne 2",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "sol1", "top": -10, "left": -220, "attrs": { "value": "500" } },
+    { "type": "wokwi-potentiometer", "id": "sol2", "top": 110, "left": -220, "attrs": { "value": "500" } },
+    { "type": "wokwi-dht22", "id": "air", "top": -150, "left": 200, "attrs": { "temperature": "24.5", "humidity": "45" } },
+    { "type": "wokwi-clock-generator", "id": "debit", "top": 190, "left": 260, "attrs": { "frequency": "75" } },
+    { "type": "wokwi-slide-switch", "id": "eau", "top": 120, "left": 260, "attrs": { "value": "1" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "sol1:VCC", "esp:3V3", "red", [] ],
+    [ "sol1:GND", "esp:GND.1", "black", [] ],
+    [ "sol1:SIG", "esp:34", "green", [] ],
+    [ "sol2:VCC", "esp:3V3", "red", [] ],
+    [ "sol2:GND", "esp:GND.1", "black", [] ],
+    [ "sol2:SIG", "esp:35", "blue", [] ],
+    [ "air:VCC", "esp:3V3", "red", [] ],
+    [ "air:GND", "esp:GND.2", "black", [] ],
+    [ "air:SDA", "esp:4", "yellow", [] ],
+    [ "eau:1", "esp:GND.3", "black", [] ],
+    [ "eau:2", "esp:27", "orange", [] ],
+    [ "eau:3", "debit:CLK", "orange", [] ]
+  ],
+  "dependencies": {}
+}
