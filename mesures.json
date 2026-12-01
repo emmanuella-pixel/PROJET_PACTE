@@ -1,0 +1,84 @@
+{
+    "mesures": [
+        {
+            "date_simulee": "2026-03-01",
+            "id_capteur": 1,
+            "valeur": 12.66
+        },
+        {
+            "date_simulee": "2026-03-01",
+            "id_capteur": 2,
+            "valeur": 14.69
+        },
+        {
+            "date_simulee": "2026-03-01",
+            "id_capteur": 3,
+            "valeur": 41.47
+        },
+        {
+            "date_simulee": "2026-03-01",
+            "id_capteur": 4,
+            "valeur": 0.0
+        },
+        {
+            "date_simulee": "2026-03-02",
+            "id_capteur": 1,
+            "valeur": 10.33
+        },
+        {
+            "date_simulee": "2026-03-02",
+            "id_capteur": 2,
+            "valeur": 14.38
+        },
+        {
+            "date_simulee": "2026-03-02",
+            "id_capteur": 3,
+            "valeur": 41.47
+        },
+        {
+            "date_simulee": "2026-03-02",
+            "id_capteur": 4,
+            "valeur": 0.0
+        },
+        {
+            "date_simulee": "2026-03-03",
+            "id_capteur": 1,
+            "valeur": 13.59
+        },
+        {
+            "date_simulee": "2026-03-03",
+            "id_capteur": 2,
+            "valeur": 14.87
+        },
+        {
+            "date_simulee": "2026-03-03",
+            "id_capteur": 3,
+            "valeur": 41.47
+        },
+        {
+            "date_simulee": "2026-03-03",
+            "id_capteur": 4,
+            "valeur": 0.0
+        },
+        {
+            "date_simulee": "2026-03-04",
+            "id_capteur": 1,
+            "valeur": 15.0
+        },
+        {
+            "date_simulee": "2026-03-04",
+            "id_capteur": 2,
+            "valeur": 15.0
+        },
+        {
+            "date_simulee": "2026-03-04",
+            "id_capteur": 3,
+            "valeur": 41.47
+        },
+        {
+            "date_simulee": "2026-03-04",
+            "id_capteur": 4,
+            "valeur": 10.0
+        }
+    ]
+}
