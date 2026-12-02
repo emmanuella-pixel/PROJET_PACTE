@@ -1,0 +1,74 @@
+{
+    "janvier": {
+        "temperature_min": 13.3,
+        "temperature_max": 37.1,
+        "humidite_air": 26.07,
+        "precipitations": 1.05
+    },
+    "fevrier": {
+        "temperature_min": 15.98,
+        "temperature_max": 39.83,
+        "humidite_air": 22.6,
+        "precipitations": 4.55
+    },
+    "mars": {
+        "temperature_min": 19.41,
+        "temperature_max": 41.47,
+        "humidite_air": 31.84,
+        "precipitations": 15.76
+    },
+    "avril": {
+        "temperature_min": 21.95,
+        "temperature_max": 41.73,
+        "humidite_air": 47.88,
+        "precipitations": 54.43
+    },
+    "mai": {
+        "temperature_min": 22.74,
+        "temperature_max": 40.28,
+        "humidite_air": 61.09,
+        "precipitations": 107.27
+    },
+    "juin": {
+        "temperature_min": 21.58,
+        "temperature_max": 36.99,
+        "humidite_air": 70.99,
+        "precipitations": 169.49
+    },
+    "juillet": {
+        "temperature_min": 20.6,
+        "temperature_max": 33.38,
+        "humidite_air": 80.04,
+        "precipitations": 227.87
+    },
+    "aout": {
+        "temperature_min": 20.51,
+        "temperature_max": 31.2,
+        "humidite_air": 84.48,
+        "precipitations": 272.61
+    },
+    "septembre": {
+        "temperature_min": 20.47,
+        "temperature_max": 31.98,
+        "humidite_air": 83.16,
+        "precipitations": 206.03
+    },
+    "octobre": {
+        "temperature_min": 20.07,
+        "temperature_max": 33.75,
+        "humidite_air": 76.17,
+        "precipitations": 76.48
+    },
+    "novembre": {
+        "temperature_min": 15.54,
+        "temperature_max": 34.79,
+        "humidite_air": 57.03,
+        "precipitations": 5.92
+    },
+    "decembre": {
+        "temperature_min": 13.17,
+        "temperature_max": 35.48,
+        "humidite_air": 38.76,
+        "precipitations": 11.8
+    }
+}
