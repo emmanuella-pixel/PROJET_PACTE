@@ -85,18 +85,24 @@ def generer_mesures(
         {
             "id_capteur": capteurs["debitmetre"],
             "valeur": round(debit, 2)
+        },
+	{
+            "id_capteur": capteurs["pluie"],
+            "valeur": round(pluie, 2)
         }
     ]
 
     return mesures, volume, humidite_surface, humidite_racines
 
-humidite_surface = 15.0
-humidite_racines = 15.0
+humidite_surface = 60.0
+humidite_racines = 60.0
 
 if __name__ == "__main__":
 
     parcelle = obtenir_parcelle(ID_PARCELLE)
     parametres = obtenir_parametres(parcelle["culture"])
+    seuil_humidite = parametres["seuil_humidite_min"]
+    temperature_max = parametres.get("temperature_max")
 
     chemin = os.path.join(os.path.dirname(__file__), "mesures.json")
 
@@ -114,6 +120,7 @@ if __name__ == "__main__":
         {"jour": 4, "pluie": 0, "irrigation": 8, "duree": 15}
     ]
 
+    
     for scenario in scenarios:
 
         date_simulee = DATE_DEPART + timedelta(
@@ -121,14 +128,14 @@ if __name__ == "__main__":
         )
 
         mesures, volume, humidite_surface, humidite_racines = generer_mesures(
-    		parcelle=parcelle,
-    		jour=scenario["jour"],
-    		humidite_surface=humidite_surface,
-    		humidite_racines=humidite_racines,
-    		pluie=scenario["pluie"],
-    		irrigation=scenario["irrigation"],
-    		duree_irrigation=scenario["duree"]
-	)
+            parcelle=parcelle,
+            jour=scenario["jour"],
+            humidite_surface=humidite_surface,
+            humidite_racines=humidite_racines,
+            pluie=scenario["pluie"],
+            irrigation=scenario["irrigation"],
+            duree_irrigation=scenario["duree"]
+        )
 
         sauvegarder_mesures(mesures, date_simulee)
 
@@ -138,3 +145,12 @@ if __name__ == "__main__":
             print(mesure)
 
         print("Volume consommé :", volume, "litres")
+
+        temperature = mesures[2]["valeur"]
+
+        if humidite_surface <= seuil_humidite:
+            print("ALERTE : humidité du sol trop faible !")
+
+        if temperature_max is not None and temperature >= temperature_max:
+            print("ALERTE : température de l'air trop élevée !")
+
