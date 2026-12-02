@@ -1,18 +1,15 @@
 
 from cultures import obtenir_parametres
 
-# Paramètres généraux du sol (hypothèses provisoires)
-CAPACITE_CHAMP = 15.0
-POINT_FLETRISSEMENT = 6.0
+# Limites de l'humidité simulée (échelle ESP32 : 0 à 100 %)
+HUMIDITE_MIN = 0.0
+HUMIDITE_MAX = 100.0
 
 PROFONDEUR_SURFACE = 100
 
 
 def limiter_humidite(valeur):
-    return max(
-        POINT_FLETRISSEMENT,
-        min(CAPACITE_CHAMP, valeur)
-    )
+    return max(HUMIDITE_MIN, min(HUMIDITE_MAX, valeur))
 
 
 def simuler_humidite(
@@ -20,17 +17,14 @@ def simuler_humidite(
     et0,
     pluie=0,
     irrigation=0,
-    humidite_surface=15.0,
-    humidite_racines=15.0
+    humidite_surface=60.0,
+    humidite_racines=60.0
 ):
-
     parametres = obtenir_parametres(culture)
-
     profondeur_racines = parametres["profondeur_racines"]
 
-    # Répartition de l'eau entre surface et racines
+    # Répartition simplifiée de l'eau
     eau_efficace = (pluie + irrigation) * 0.80
-
     eau_surface = eau_efficace * 0.70
     eau_racines = eau_efficace * 0.30
 
