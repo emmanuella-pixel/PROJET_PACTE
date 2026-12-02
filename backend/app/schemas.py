@@ -123,3 +123,10 @@ class RecommandationOut(BaseModel):
     id_parcelle: int
 
     model_config = ConfigDict(from_attributes=True)
+
+class AlerteUpdate(BaseModel):
+    statut: str  # 'Non lue', 'Lue', 'Traitée'
+
+
+class RecommandationUpdate(BaseModel):
+    statut: str  # 'Émise', 'Appliquée', 'Ignorée'

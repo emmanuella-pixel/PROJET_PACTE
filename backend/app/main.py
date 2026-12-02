@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .routers import auth
+from .routers import auth, exploitation, mesures
 
 app = FastAPI(
     title="API Projet 3pH - Agriculture de Précision",
@@ -17,6 +17,8 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(exploitation.router)
+app.include_router(mesures.router)
 
 
 @app.get("/")
