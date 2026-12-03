@@ -9,15 +9,16 @@ CULTURE = "tomate"
 NOM_SCENARIO = "irrigation_adaptee"
 
 PARAMETRES = obtenir_parametres(CULTURE)
+
 SEUIL_HUMIDITE = PARAMETRES["seuil_humidite_min"]
+SEUIL_TEMPERATURE = PARAMETRES.get("temperature_max")
 
 # Humidité initiale du sol
-humidite_surface = 15.0
-humidite_racines = 15.0
-
-# Scénario agricole sur 4 jours
+HUMIDITE_INITIALE_SURFACE = 60.0
+HUMIDITE_INITIALE_RACINES = 60.0
 
 
+# Scénarios agricoles
 SCENARIOS = {
     "periode_seche": {
         "description": "Plusieurs jours sans pluie ni irrigation",
@@ -75,23 +76,31 @@ SCENARIOS = {
     }
 }
 
+
 SCENARIO_SELECTIONNE = SCENARIOS[NOM_SCENARIO]
 
 MOIS = SCENARIO_SELECTIONNE["mois"]
 ET0 = CLIMAT[MOIS]["et0"]
 
-SCENARIO = SCENARIO_SELECTIONNE["jours"]
+# Réinitialisation pour chaque exécution
+humidite_surface = HUMIDITE_INITIALE_SURFACE
+humidite_racines = HUMIDITE_INITIALE_RACINES
+
 
 print("SIMULATION AGRICOLE")
 print("===================")
 print("Scénario :", NOM_SCENARIO)
-print("Description :", SCENARIOS[NOM_SCENARIO]["description"])
+print("Description :", SCENARIO_SELECTIONNE["description"])
 print("Mois :", MOIS)
 print("Culture :", PARAMETRES["nom"])
+print("Seuil humidité :", SEUIL_HUMIDITE, "% relatif")
+print("Seuil température :", SEUIL_TEMPERATURE, "°C")
 print(f"ET0 quotidienne : {ET0} mm")
 print()
 
-for donnees in SCENARIO:
+
+for donnees in SCENARIO_SELECTIONNE["jours"]:
+
     temperature = simuler_temperature(MOIS, donnees["heure"])
 
     humidite_surface, humidite_racines = simuler_humidite(
@@ -111,8 +120,16 @@ for donnees in SCENARIO:
     print(f"Humidité à 30 cm : {humidite_racines:.2f} %")
 
     if humidite_surface <= SEUIL_HUMIDITE:
-        print("ALERTE : humidité faible en surface")
+        print("ALERTE : humidité insuffisante en surface")
     else:
         print("État : humidité de surface au-dessus du seuil")
+
+    if humidite_racines <= SEUIL_HUMIDITE:
+        print("ALERTE : humidité insuffisante en profondeur")
+    else:
+        print("État : humidité en profondeur au-dessus du seuil")
+
+    if SEUIL_TEMPERATURE is not None and temperature >= SEUIL_TEMPERATURE:
+        print("ALERTE : température de l'air trop élevée")
 
     print("------------------------------------------")
