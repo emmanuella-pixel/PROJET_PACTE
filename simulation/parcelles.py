@@ -7,7 +7,8 @@ PARCELLES = {
             "humidite_surface": 1,
             "humidite_racines": 2,
             "temperature_air": 3,
-            "debitmetre": 4
+            "debitmetre": 4,
+            "pluie": 5
         }
     }
 
