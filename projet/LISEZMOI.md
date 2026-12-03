@@ -19,7 +19,11 @@ Resultat attendu (a partir du 2e cycle, environ) :
   Capteur 1 et 2 : humidite proche de 63 %
   Capteur 3      : {"id_capteur": 3, "valeur": 24.50}
   Capteur 4      : valeur proche de 10.00
+  Capteur 5      : {"id_capteur": 5, "valeur": 0.00} (aucune pluie)
 
+  Pluie (capteur 5) : dans Wokwi, chaque clic sur le bouton bleu = une bascule
+  du pluviometre = 0.28 mm. Cliquer 3 fois pendant un cycle -> valeur 0.84.
+  La valeur envoyee est la pluie tombee depuis l'envoi precedent (en mm).
 ## Etape 2 - Envoyer vers FastAPI
 Le Wokwi gratuit ne peut pas joindre "localhost" : il faut une URL publique.
 1. pip install fastapi uvicorn
@@ -46,3 +50,6 @@ Utiliser le dossier esp32_irrigation (version en plusieurs fichiers).
   renommer sketch.ino en esp32_irrigation.ino ; carte "ESP32 Dev Module".
 - Bibliotheques : DHT sensor library, Adafruit Unified Sensor,
   Adafruit SHT31 Library.
+- Pluviometre a augets (capteur 5) : contact reed entre GPIO 26 et GND (pull-up
+  interne, pas de resistance). Ajuster PLUIE_MM_PAR_BASCULE selon la fiche
+  technique du pluviometre. L'API de la Personne 1 doit accepter id_capteur = 5.

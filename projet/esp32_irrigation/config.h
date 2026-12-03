@@ -34,3 +34,10 @@ const int SOL2_BRUT_HUMIDE = 1300;
 
 // Debitmetre YF-S201 : f (Hz) = 7,5 x Q (L/min). A ajuster apres calibration.
 const float DEBIT_HZ_PAR_L_MIN = 7.5f;
+
+// Pluviometre a augets (contact reed, ID 5). Chaque bascule = MM_PAR_BASCULE mm.
+// 0,2794 mm = valeur courante des pluviometres a augets du commerce : a verifier
+// sur la fiche technique ou a calibrer avec un volume d'eau connu.
+const float PLUIE_MM_PAR_BASCULE = 0.2794f;
+// Delai anti-rebond du contact reed (ms) : une bascule ne compte qu'une fois.
+const unsigned long PLUIE_ANTIREBOND_MS = 150;

@@ -14,7 +14,7 @@ mesures: list[dict] = []
 
 
 class Mesure(BaseModel):
-    id_capteur: int = Field(ge=1, le=4)
+    id_capteur: int = Field(ge=1, le=5)
     valeur: float
 
 

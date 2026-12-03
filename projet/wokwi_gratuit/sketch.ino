@@ -1,6 +1,5 @@
-// Systeme d'irrigation - ESP32 (Personne 2)
-// Lit 4 capteurs et envoie chaque mesure a POST /iot/mesures.
-// Version en UN SEUL FICHIER pour Wokwi gratuit (aucun fichier a importer).
+// Systeme d'irrigation
+
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
@@ -41,6 +40,13 @@ const int SOL2_BRUT_HUMIDE = 1300;
 // Debitmetre YF-S201 : f (Hz) = 7,5 x Q (L/min). A ajuster apres calibration.
 const float DEBIT_HZ_PAR_L_MIN = 7.5f;
 
+// Pluviometre a augets (contact reed, ID 5). Chaque bascule = MM_PAR_BASCULE mm.
+// 0,2794 mm = valeur courante des pluviometres a augets du commerce : a verifier
+// sur la fiche technique ou a calibrer avec un volume d'eau connu.
+const float PLUIE_MM_PAR_BASCULE = 0.2794f;
+// Delai anti-rebond du contact reed (ms) : une bascule ne compte qu'une fois.
+const unsigned long PLUIE_ANTIREBOND_MS = 150;
+
 // ===== CALCULS ET VALIDATIONS =====
 #include <math.h>
 #include <stdio.h>
@@ -77,6 +83,17 @@ inline bool debitValide(float q) {
   return !isnan(q) && q >= 0.0f && q <= 35.0f;
 }
 
+// Pluie tombee pendant la fenetre de mesure = nombre de bascules x mm par bascule.
+inline float pluieMm(unsigned long bascules, float mmParBascule) {
+  if (mmParBascule <= 0.0f) return NAN;
+  return (float)bascules * mmParBascule;
+}
+
+// Au-dela de 20 mm en un cycle de 10 s (>100 000 mm/h), on suppose des parasites.
+inline bool pluieValide(float mm) {
+  return !isnan(mm) && mm >= 0.0f && mm <= 20.0f;
+}
+
 // Format attendu par l'API : {"id_capteur": 1, "valeur": 18.5}
 inline int construireJson(char* tampon, size_t taille, int idCapteur, float valeur) {
   return snprintf(tampon, taille, "{\"id_capteur\": %d, \"valeur\": %.2f}", idCapteur, valeur);
@@ -108,6 +125,7 @@ inline bool doitReessayer(int code) {
 const int PIN_SOL_10CM = 34;   // ADC1
 const int PIN_SOL_30CM = 35;   // ADC1
 const int PIN_DEBIT    = 27;   // impulsions (via pont diviseur en reel)
+const int PIN_PLUIE    = 26;   // pluviometre : contact reed vers GND (INPUT_PULLUP)
 
 const int ESSAIS_MAX = 3;
 
@@ -116,9 +134,22 @@ portMUX_TYPE verrou = portMUX_INITIALIZER_UNLOCKED;
 unsigned long debutComptageUs = 0;
 unsigned long dernierCycleMs = 0;
 
+volatile unsigned long basculesPluie = 0;
+volatile unsigned long derniereBasculeMs = 0;
+
 void IRAM_ATTR compterImpulsion() {
   portENTER_CRITICAL_ISR(&verrou);
   impulsions = impulsions + 1;
+  portEXIT_CRITICAL_ISR(&verrou);
+}
+
+void IRAM_ATTR compterBasculePluie() {
+  unsigned long maintenant = millis();
+  portENTER_CRITICAL_ISR(&verrou);
+  if (maintenant - derniereBasculeMs >= PLUIE_ANTIREBOND_MS) {   // anti-rebond
+    basculesPluie = basculesPluie + 1;
+    derniereBasculeMs = maintenant;
+  }
   portEXIT_CRITICAL_ISR(&verrou);
 }
 
@@ -177,6 +208,15 @@ float lireDebit() {
   unsigned long duree = maintenant - debutComptageUs;
   debutComptageUs = maintenant;
   return debitLMin(n, duree, DEBIT_HZ_PAR_L_MIN);
+}
+
+// Pluie (mm) tombee depuis la lecture precedente ; remet le compteur a zero.
+float lirePluie() {
+  portENTER_CRITICAL(&verrou);
+  unsigned long n = basculesPluie;
+  basculesPluie = 0;
+  portEXIT_CRITICAL(&verrou);
+  return pluieMm(n, PLUIE_MM_PAR_BASCULE);
 }
 
 // ---------- Envoi HTTP ----------
@@ -244,6 +284,7 @@ void cycleMesures() {
   Serial.println("---- nouveau cycle ----");
   // Le debit est lu en premier : la fenetre de comptage reste reguliere.
   float debit = lireDebit();
+  float pluie = lirePluie();
   float temperature = lireTemperature();
 
   traiterSol(1, PIN_SOL_10CM, SOL1_BRUT_SEC, SOL1_BRUT_HUMIDE);
@@ -259,6 +300,10 @@ void cycleMesures() {
   } else {
     Serial.println("[INVALIDE] capteur 4 : debit aberrant");
   }
+
+  // Capteur 5 : pluie (mm tombes pendant ce cycle, 0.00 s'il n'a pas plu)
+  if (pluieValide(pluie)) envoyerMesure(5, pluie);
+  else Serial.println("[INVALIDE] capteur 5 : pluie aberrante");
 }
 
 void setup() {
@@ -284,6 +329,10 @@ void setup() {
   pinMode(PIN_DEBIT, INPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_DEBIT), compterImpulsion, RISING);
   debutComptageUs = micros();
+
+  pinMode(PIN_PLUIE, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(PIN_PLUIE), compterBasculePluie, FALLING);
+
   dernierCycleMs = millis();
 }
 

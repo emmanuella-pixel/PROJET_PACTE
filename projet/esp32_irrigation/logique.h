@@ -35,6 +35,17 @@ inline bool debitValide(float q) {
   return !isnan(q) && q >= 0.0f && q <= 35.0f;
 }
 
+// Pluie tombee pendant la fenetre de mesure = nombre de bascules x mm par bascule.
+inline float pluieMm(unsigned long bascules, float mmParBascule) {
+  if (mmParBascule <= 0.0f) return NAN;
+  return (float)bascules * mmParBascule;
+}
+
+// Au-dela de 20 mm en un cycle de 10 s (>100 000 mm/h), on suppose des parasites.
+inline bool pluieValide(float mm) {
+  return !isnan(mm) && mm >= 0.0f && mm <= 20.0f;
+}
+
 // Format attendu par l'API : {"id_capteur": 1, "valeur": 18.5}
 inline int construireJson(char* tampon, size_t taille, int idCapteur, float valeur) {
   return snprintf(tampon, taille, "{\"id_capteur\": %d, \"valeur\": %.2f}", idCapteur, valeur);
