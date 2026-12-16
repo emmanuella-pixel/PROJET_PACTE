@@ -4,7 +4,7 @@
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 
-// ===== REGLAGES (a modifier ici) =====
+// ===== REGLAGES =====
 
 // 1 = simulation Wokwi (DHT22 a la place du SHT31)
 // 0 = materiel reel (SHT31 en I2C)
@@ -247,7 +247,8 @@ bool envoyerMesure(int idCapteur, float valeur) {
     http.setConnectTimeout(8000);
     http.setTimeout(8000);
     http.addHeader("Content-Type", "application/json");
-
+    http.addHeader("X-API-Key", "3ph-pacte-iot-secret-2026");
+    
     int code = http.POST(String(json));
 
     if (code >= 200 && code < 300) {
