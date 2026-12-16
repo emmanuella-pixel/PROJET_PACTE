@@ -4,6 +4,8 @@ import bcrypt
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Security
+from fastapi.security import APIKeyHeader
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
@@ -65,3 +67,16 @@ def require_admin(current_user: Utilisateur = Depends(get_current_user)) -> Util
             detail="Accès refusé : privilèges administrateur requis."
         )
     return current_user
+
+# Clé secrète dédiée aux objets connectés et scripts d'ingestion
+CLE_API_IOT = os.getenv("IOT_API_KEY", "3ph-pacte-iot-secret-2026")
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def verifier_cle_api_iot(api_key: str = Security(api_key_header)) -> str:
+    if not api_key or api_key != CLE_API_IOT:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Accès refusé : clé X-API-Key invalide ou manquante.",
+        )
+    return api_key
