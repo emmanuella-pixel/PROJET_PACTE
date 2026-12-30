@@ -118,10 +118,10 @@ def main():
             capteurs_par_parcelle.setdefault(c.id_parcelle, {})[c.type_capteur] = c.id_capteur
 
         for cle, p in parcelles.items():
-            surface_calc = min(superficie_en_m2(p.superficie), 1000.0)
+            surface_calc = superficie_en_m2(p.superficie)
             print(
                 f"[PARCELLE] {p.nom} ({cle}) — superficie BDD={p.superficie} "
-                f"(calcul débitmètre plafonné à {surface_calc:.0f} m²)"
+                f"(calcul débitmètre appliqué sur {surface_calc:.0f} m²)"
             )
 
         # 3. Sélection des 30 dernières dates du CSV Farako-Bâ
@@ -136,6 +136,7 @@ def main():
         }
 
         ajoutes = 0
+        mis_a_jour = 0
         ignores = 0
         for row in lignes:
             d_src = row.get("Date")
@@ -154,7 +155,7 @@ def main():
             t_air = round(to_float(row.get("AirTemp_Avg-degC"), 30.0), 1)
             pluie = round(max(0.0, to_float(row.get("Rainfall-mm"), 0.0)), 1)
             irrig_mm = max(0.0, to_float(row.get(col_irrig), 0.0)) if col_irrig else 0.0
-            litres_irrig = round(irrig_mm * min(superficie_en_m2(parcelle.superficie), 1000.0), 1)
+            litres_irrig = round(irrig_mm * superficie_en_m2(parcelle.superficie), 1)
 
             valeurs = [
                 ("Sol Surface", h_surf),
@@ -169,12 +170,16 @@ def main():
                 if not id_cap:
                     continue
                 existe = (
-                    db.query(Mesure.id_mesure)
+                    db.query(Mesure)
                     .filter(Mesure.id_capteur == id_cap, Mesure.date_heure == ts)
                     .first()
                 )
                 if existe:
-                    ignores += 1
+                    if type_cap == "Débitmètre" and round(float(existe.valeur), 1) != litres_irrig:
+                        existe.valeur = litres_irrig
+                        mis_a_jour += 1
+                    else:
+                        ignores += 1
                     continue
                 db.add(Mesure(id_capteur=id_cap, valeur=val, date_heure=ts))
                 ajoutes += 1
@@ -182,7 +187,7 @@ def main():
         db.commit()
         print(
             f"[OK] Historique {len(dates)} jours chargé : {ajoutes} mesures ajoutées "
-            f"({ignores} déjà présentes, ignorées)."
+            f"({mis_a_jour} mises à jour, {ignores} inchangées)."
         )
         print(f"[INFO] Période couverte : {mapping_dates[dates[0]]} -> {mapping_dates[dates[-1]]}")
     finally:
