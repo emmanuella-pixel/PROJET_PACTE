@@ -2,13 +2,18 @@ import json
 import os
 import urllib.error
 import urllib.request
+import warnings
 import joblib
 import numpy as np
 from sqlalchemy.orm import Session
 from .models import Capteur, Mesure, Parcelle
 
+# Évite le spam UserWarning : le modèle de Yasmine a été entraîné avec un DataFrame pandas,
+# alors que le backend lui passe un tableau NumPy dans le même ordre de colonnes.
+warnings.filterwarnings("ignore", message="X does not have valid feature names")
+
 # Chargement automatique du fichier backend/.env s'il existe
-ENV_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
+ENV_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
 if os.path.exists(ENV_PATH):
     with open(ENV_PATH, encoding="utf-8") as f:
         for ligne in f:
@@ -16,7 +21,7 @@ if os.path.exists(ENV_PATH):
                 k, v = ligne.strip().split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
-CHEMIN_MODELE = os.path.join(os.path.dirname(__file__), "modele_irrigation.pkl")
+CHEMIN_MODELE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modele_irrigation.pkl")
 
 # Clés API optionnelles (Gemini ou Groq). Si vides ou hors-ligne -> repli automatique FAO-56.
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
@@ -48,9 +53,10 @@ def _derniere_valeur_capteur(db: Session, id_parcelle: int, types_capteur: list[
 
 def evaluer_risque_ia(db: Session, parcelle: Parcelle) -> dict:
     """
-    Modèle 1 (Local) : Prédit le besoin d'irrigation via Random Forest.
+    Modèle 1 (Local) : Prédit le besoin d'irrigation via Random Forest (Farako-Bâ).
     """
-    humidite = _derniere_valeur_capteur(db, parcelle.id_parcelle, ["Sol Surface", "Sol Racine"], 65.0)
+    # Défaut à 75 % (au-dessus des seuils 60 % Tomate et 70 % Oignon/Piment)
+    humidite = _derniere_valeur_capteur(db, parcelle.id_parcelle, ["Sol Surface", "Sol Racine"], 75.0)
     temp_air = _derniere_valeur_capteur(db, parcelle.id_parcelle, ["Temp Air"], 30.0)
     pluie = _derniere_valeur_capteur(db, parcelle.id_parcelle, ["Pluie", "Pluviométrie"], 0.0)
     contexte = {"humidite": humidite, "temp_air": temp_air, "pluie": pluie}
@@ -117,16 +123,20 @@ def generer_conseil_agronomique_ia(
     contexte: dict,
     action_fao_defaut: str,
     confiance_ia: float,
+    forcer_hors_ligne: bool = False,
 ) -> tuple[str, str]:
     """
     Modèle 2 (Génératif) : Rédige un conseil agronomique personnalisé via Gemini ou Groq.
-    Bascule automatiquement sur action_fao_defaut si hors-ligne ou sans clé API.
+    Bascule automatiquement sur action_fao_defaut si hors-ligne, sans clé API, ou si forcer_hors_ligne=True.
     """
     msg_defaut = (
         f"[FAO-56 / Random Forest {confiance_ia}%] Alerte '{type_alerte}' sur {parcelle.type_culture} "
         f"(Sol : {contexte['humidite']}%, Air : {contexte['temp_air']}°C, Pluie : {contexte['pluie']} mm)."
     )
     action_defaut = action_fao_defaut[:250]
+
+    if forcer_hors_ligne:
+        return msg_defaut, action_defaut
 
     gemini_key = os.getenv("GEMINI_API_KEY", GEMINI_API_KEY).strip()
     groq_key = os.getenv("GROQ_API_KEY", GROQ_API_KEY).strip()

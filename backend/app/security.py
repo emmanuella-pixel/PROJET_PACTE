@@ -1,18 +1,21 @@
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 import bcrypt
 from dotenv import load_dotenv
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi import Security
-from fastapi.security import APIKeyHeader
+from fastapi import Depends, HTTPException, Security, status
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import Utilisateur
 
-load_dotenv()
+ENV_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+if os.path.exists(ENV_PATH):
+    load_dotenv(ENV_PATH)
+else:
+    load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY", "cle_secrete_projet_3ph_2026")
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
@@ -68,13 +71,16 @@ def require_admin(current_user: Utilisateur = Depends(get_current_user)) -> Util
         )
     return current_user
 
+
 # Clé secrète dédiée aux objets connectés et scripts d'ingestion
 CLE_API_IOT = os.getenv("IOT_API_KEY", "3ph-pacte-iot-secret-2026")
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
 def verifier_cle_api_iot(api_key: str = Security(api_key_header)) -> str:
-    if not api_key or api_key != CLE_API_IOT:
+    if not api_key or not secrets.compare_digest(
+        api_key.encode("utf-8"), CLE_API_IOT.encode("utf-8")
+    ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès refusé : clé X-API-Key invalide ou manquante.",

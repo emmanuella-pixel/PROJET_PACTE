@@ -8,9 +8,18 @@ app = FastAPI(
     version="1.0.0"
 )
 
+ORIGINES_AUTORISEES = [
+    "http://localhost:5173",   # Vite / Bolt.new en local
+    "http://127.0.0.1:5173",
+    "http://localhost:5500",   # Live Server (VS Code)
+    "http://127.0.0.1:5500",
+    "http://localhost:3000",   # Port dev alternatif
+    "http://127.0.0.1:3000",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ORIGINES_AUTORISEES,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

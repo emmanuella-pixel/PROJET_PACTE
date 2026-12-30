@@ -9,6 +9,11 @@ class UtilisateurCreate(BaseModel):
     email: str
     mot_de_passe: str
     role: str = "agriculteur"  # 'agriculteur' ou 'administrateur'
+    code_admin: Optional[str] = None  # Requis uniquement si role == 'administrateur'
+
+
+class UtilisateurRoleUpdate(BaseModel):
+    role: str  # 'agriculteur' ou 'administrateur'
 
 
 class UtilisateurLogin(BaseModel):
@@ -28,6 +33,8 @@ class UtilisateurOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+    id_user: int
+    email: str
     role: str
     nom: str
 
@@ -49,6 +56,11 @@ class SeuilCultureCreate(BaseModel):
     seuil_temp_max: float
 
 
+class SeuilCultureUpdate(BaseModel):
+    seuil_humidite_min: Optional[float] = None
+    seuil_temp_max: Optional[float] = None
+
+
 class SeuilCultureOut(SeuilCultureCreate):
     id_seuil: int
 
@@ -63,6 +75,12 @@ class ParcelleCreate(BaseModel):
     id_user: Optional[int] = None
     id_ferme: int
     id_seuil: int
+
+
+class ParcelleUpdate(BaseModel):
+    nom: Optional[str] = None
+    id_user: Optional[int] = None
+    id_seuil: Optional[int] = None
 
 
 class ParcelleOut(ParcelleCreate):
@@ -80,6 +98,10 @@ class CapteurCreate(BaseModel):
     id_parcelle: int
 
 
+class CapteurUpdate(BaseModel):
+    statut: str  # 'Actif', 'Attention', 'Maintenance', 'Hors-ligne'
+
+
 class CapteurOut(CapteurCreate):
     id_capteur: int
 
@@ -90,6 +112,7 @@ class CapteurOut(CapteurCreate):
 class MesureCreate(BaseModel):
     id_capteur: int
     valeur: float
+    forcer_hors_ligne: bool = False  # Option démo jury uniquement
 
 
 class MesureOut(BaseModel):
@@ -99,6 +122,14 @@ class MesureOut(BaseModel):
     date_heure: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- IRRIGATION MANUELLE / SUITE À RECOMMANDATION ---
+class IrrigationCreate(BaseModel):
+    id_parcelle: int
+    duree_minutes: float
+    debit_litres_min: float = 10.0
+    id_recommandation: Optional[int] = None
 
 
 # --- ALERTE ---
@@ -113,6 +144,10 @@ class AlerteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class AlerteUpdate(BaseModel):
+    statut: str  # 'Non lue', 'Lue', 'Traitée'
+
+
 # --- RECOMMANDATION ---
 class RecommandationOut(BaseModel):
     id_recommandation: int
@@ -123,9 +158,6 @@ class RecommandationOut(BaseModel):
     id_parcelle: int
 
     model_config = ConfigDict(from_attributes=True)
-
-class AlerteUpdate(BaseModel):
-    statut: str  # 'Non lue', 'Lue', 'Traitée'
 
 
 class RecommandationUpdate(BaseModel):
